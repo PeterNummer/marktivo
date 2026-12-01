@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251d">
+  <meta name="description" content="MARKTIVO – eine gemütliche 16-Bit-Supermarkt-Unternehmenssimulation.">
+  <title>MARKTIVO</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js" defer></script>
+  <script src="/js/game.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <section id="game-shell" aria-label="MARKTIVO-Spiel">
+      <div id="game-canvas"></div>
+
+      <section id="main-menu" class="screen-panel">
+        <div class="brand-mark">M</div>
+        <p class="eyebrow" data-i18n="eyebrow">DEINE SUPERMARKT-SIMULATION</p>
+        <h1>MARKTIVO</h1>
+        <p class="tagline" data-i18n="tagline">Dein Markt. Deine Geschichte.</p>
+        <div class="menu-buttons">
+          <button id="play-button" class="pixel-button primary" data-i18n="play">NEUES SPIEL</button>
+          <button id="settings-button" class="pixel-button" data-i18n="settings">EINSTELLUNGEN</button>
+          <button id="about-button" class="pixel-button" data-i18n="about">ÜBER MARKTIVO</button>
+        </div>
+        <p class="menu-footnote">VERSION 0.1.0 · PROTOTYP</p>
+      </section>
+
+      <section id="settings-panel" class="dialog-panel hidden">
+        <h2 data-i18n="settings">EINSTELLUNGEN</h2>
+        <label class="setting-row"><span data-i18n="language">Sprache</span>
+          <select id="language-select">
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="setting-row"><span data-i18n="difficulty">Schwierigkeit</span>
+          <select id="difficulty-select">
+            <option value="relaxed" data-i18n="relaxed">Entspannt</option>
+            <option value="normal" data-i18n="normal">Normal</option>
+            <option value="hard" data-i18n="hard">Anspruchsvoll</option>
+          </select>
+        </label>
+        <button id="settings-back" class="pixel-button primary" data-i18n="back">ZURÜCK</button>
+      </section>
+
+      <section id="about-panel" class="dialog-panel hidden">
+        <h2>MARKTIVO</h2>
+        <p data-i18n="aboutText">Baue deinen eigenen Supermarkt auf, richte ihn ein und führe ihn Schritt für Schritt zum Erfolg.</p>
+        <p class="small-note" data-i18n="prototypeNote">Dies ist der erste spielbare Technik-Prototyp. Viele Spielsysteme kommen später hinzu.</p>
+        <button id="about-back" class="pixel-button primary" data-i18n="back">ZURÜCK</button>
+      </section>
+
+      <section id="pause-panel" class="dialog-panel hidden">
+        <h2 data-i18n="paused">PAUSE</h2>
+        <button id="resume-button" class="pixel-button primary" data-i18n="resume">WEITERSPIELEN</button>
+        <button id="pause-settings-button" class="pixel-button" data-i18n="settings">EINSTELLUNGEN</button>
+        <button id="main-menu-button" class="pixel-button" data-i18n="mainMenu">HAUPTMENÜ</button>
+      </section>
+
+      <div id="game-hud" class="game-hud hidden">
+        <div class="hud-group">
+          <div class="hud-stat"><span class="hud-label" data-i18n="cash">KONTO</span><strong>10.000 €</strong></div>
+          <div class="hud-stat"><span class="hud-label" data-i18n="day">TAG</span><strong>01</strong></div>
+          <div class="hud-stat"><span class="hud-label" data-i18n="time">UHRZEIT</span><strong>08:00</strong></div>
+        </div>
+        <div class="hud-hint" data-i18n="controls">WASD: Bewegen · Mausrad: Zoom · ESC: Menü</div>
+        <button id="pause-button" class="hud-menu-button" aria-label="Menü öffnen">☰</button>
+      </div>
+      <div id="toast" class="toast hidden" role="status"></div>
+    </section>
+  </main>
+</body>
+</html>
