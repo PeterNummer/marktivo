@@ -164,3 +164,10 @@ h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); letter-spacing: 5px; color: #
 .account-message{min-height:18px;color:#b8d998;font-size:11px;line-height:1.4}
 .account-message.error{color:#ffad91}
 .account-dialog #account-user-actions{display:grid;gap:8px}
+
+/* MARKTIVO logo and guaranteed in-game top controls */
+.brand-mark svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+#mv-management-ui.playing .mv-bar{display:flex!important;visibility:visible!important;opacity:1!important}
+.mv-staff-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 6px;border-bottom:1px solid #536548}
+.mv-staff-row span{display:grid;gap:4px}.mv-staff-row small{color:#b9c9ad;font-size:9px}
+.mv-staff-row button{white-space:nowrap;background:#713e34!important}
