@@ -88,7 +88,11 @@ async function handleApi(request, env, url) {
     const user = await db.prepare("SELECT id, username, password_hash, password_salt FROM users WHERE username = ? COLLATE NOCASE").bind(username).first();
     if (!user || password.length > 128) return json({ error: "LOGIN_FAILED" }, 401);
     const actual = await passwordHash(password, base64ToBytes(user.password_salt));
-    if (actual !== user.password_hash) return json({ error: "LOGIN_FAILED" }, 401);
+    const expectedBytes = encoder.encode(user.password_hash);
+    const actualBytes = encoder.encode(actual);
+    let mismatch = expectedBytes.length ^ actualBytes.length;
+    for (let i = 0; i < Math.min(expectedBytes.length, actualBytes.length); i++) mismatch |= expectedBytes[i] ^ actualBytes[i];
+    if (mismatch !== 0) return json({ error: "LOGIN_FAILED" }, 401);
     const token = await createSession(user.id, db);
     return json({ user: { username: user.username } }, 200, { "Set-Cookie": sessionCookie(token) });
   }
