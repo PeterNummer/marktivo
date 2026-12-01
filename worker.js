@@ -75,7 +75,9 @@ async function handleApi(request, env, url) {
       await db.prepare("INSERT INTO users (id, username, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?, ?)")
         .bind(id, username, hash, bytesToBase64(salt), Date.now()).run();
     } catch (error) {
-      return json({ error: "USERNAME_TAKEN" }, 409);
+      const detail = String(error && error.message || "");
+      if (/UNIQUE constraint failed/i.test(detail)) return json({ error: "USERNAME_TAKEN" }, 409);
+      throw error;
     }
     const token = await createSession(id, db);
     return json({ user: { username } }, 201, { "Set-Cookie": sessionCookie(token) });
