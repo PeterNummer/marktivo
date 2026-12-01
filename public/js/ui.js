@@ -53,6 +53,8 @@
   $("play-button").addEventListener("click", function () {
     window.marktivoGameStarted = true;
     window.marktivoPaused = false;
+    var managementBar = document.getElementById("mv-management-ui");
+    if (managementBar) managementBar.classList.add("playing");
     panels.forEach(function (id) { $(id).classList.add("hidden"); });
     setGameVisible(true);
     toast(language === "de" ? "Willkommen bei MARKTIVO!" : "Welcome to MARKTIVO!");
