@@ -4,48 +4,47 @@
 
 > Dein Markt. Deine Geschichte.
 
-## Aktueller Stand
+## Entwicklungsstand
 
-Version **0.1.0 – erster Technik-Prototyp**.
+Aktueller Stand: **früher spielbarer Prototyp**. Die grundlegende Spielschleife und erste Managementfunktionen sind vorhanden; das Spiel ist noch nicht fertig.
 
-Enthalten:
-- Phaser-3-Spielszene mit einer kleinen Top-Down-Ladenfläche
-- Bewegung mit WASD oder Pfeiltasten
-- Kamera folgt dem Spieler; Mausrad steuert den Zoom
-- Retro-Hauptmenü, Einstellungen und Pause-Menü
-- Unteres HUD als Platzhalter
-- Deutsch und Englisch als UI-Sprachen
-- Drei auswählbare Schwierigkeitsgrade (die Wirtschaftsregeln folgen später)
-- Cloudflare Workers Static Assets-Konfiguration
+### Bereits eingebaut
+- Phaser-3-Top-Down-Spielwelt mit Rasterboden, Ladenwänden und Außenbereich
+- Spielerbewegung mit WASD/Pfeiltasten und Kamera-Zoom
+- Retro-Hauptmenü, Einstellungen und Pause
+- Managementleiste mit Kontostand, Tag, Uhrzeit und Kundenanzeige
+- Einrichtung auswählen und im Laden platzieren; Einrichtung wieder verkaufen
+- Produktübersicht mit Einkaufspreisen, Verkaufspreisen und Lagerbeständen
+- Bestellungen, Personal einstellen und tägliche Gehaltskosten
+- Umsatz-/Finanzübersicht, Kreditfunktion und Tageswechsel
+- Spielstand lokal im Browser speichern
+- Deutsch und Englisch als Menüsprachen
 
-Noch nicht enthalten: Waren, Kunden, Mitarbeiter, Bausystem, Wirtschaftssimulation, Speichern und Online-Multiplayer. Diese Systeme werden in späteren Entwicklungsphasen ergänzt.
+### Noch in Entwicklung
+- Richtige Regalfächer und Produktdarstellung auf Regalen
+- Kunden als sichtbare Figuren mit Einkaufswegen, Warenkörben und Kassenwarteschlangen
+- Vollständige Lieferanten- und Warenannahme
+- Mitarbeiter-KI mit Aufgaben und Laufwegen
+- Kassen-Minispiel, Bargeld und Kartenzahlung
+- Raum-Bausystem, Türen, Lager und weitere Räume
+- Balancing, Animationen, Sound und umfangreiche Tests
+- Cloud-Speicher und Online-Koop für bis zu vier Spieler
 
 ## Steuerung
-
-- **WASD / Pfeiltasten:** Spieler bewegen
+- **WASD / Pfeiltasten:** bewegen
 - **Mausrad:** Kamera-Zoom
+- **B:** Verwaltungs-/Baubereich
+- **E:** Interaktion
 - **ESC:** Pause-Menü
 
 ## Technologie
-
 - HTML, CSS und JavaScript
 - Phaser 3.90
 - Cloudflare Workers Static Assets
-- GitHub für Quellcode und Versionsverwaltung
+- GitHub
 
-## Geplante Entwicklung
+## Lokal testen
+Das Repository mit einem lokalen statischen Server starten oder über Cloudflare Workers bereitstellen. Für den Phaser-CDN-Aufruf ist eine Internetverbindung erforderlich.
 
-1. Spielgrundlage, Kamera und Benutzeroberfläche
-2. Tilemap, Gebäude und Bausystem
-3. Regale, Kassen und Einrichtung
-4. Produkte, Lager und Lieferanten
-5. Kunden und Mitarbeiter
-6. Kassensystem und Finanzen
-7. Tagesablauf, Öffnungszeiten und Beleuchtung
-8. Mehrsprachigkeit und Einstellungen ausbauen
-9. Speichern und Online-Koop für bis zu vier Spieler
-10. Testphase und kostenlose Veröffentlichung
-
-## Lizenz
-
-Noch nicht festgelegt. Vor einer öffentlichen Veröffentlichung wird eine passende Open-Source- bzw. Spiel-Lizenz ausgewählt.
+## Veröffentlichung
+MARKTIVO soll zunächst kostenlos spielbar sein.
