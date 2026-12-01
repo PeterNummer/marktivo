@@ -11,6 +11,7 @@
   <script src="/js/game.js" defer></script>
   <script src="/js/management.js" defer></script>
   <script src="/js/ui.js" defer></script>
+  <script src="/js/account.js" defer></script>
 </head>
 <body>
   <main id="app">
@@ -22,12 +23,32 @@
         <p class="eyebrow" data-i18n="eyebrow">DEINE SUPERMARKT-SIMULATION</p>
         <h1>MARKTIVO</h1>
         <p class="tagline" data-i18n="tagline">Dein Markt. Deine Geschichte.</p>
+        <div class="account-menu-row"><span id="account-status">Nicht angemeldet</span><button id="account-open" class="pixel-button">ANMELDEN</button></div>
         <div class="menu-buttons">
           <button id="play-button" class="pixel-button primary" data-i18n="play">NEUES SPIEL</button>
           <button id="settings-button" class="pixel-button" data-i18n="settings">EINSTELLUNGEN</button>
           <button id="about-button" class="pixel-button" data-i18n="about">ÜBER MARKTIVO</button>
         </div>
         <p class="menu-footnote">VERSION 0.1.0 · PROTOTYP</p>
+      </section>
+
+      <section id="account-panel" class="dialog-panel hidden account-dialog">
+        <button id="account-close" class="account-close" aria-label="Schließen">×</button>
+        <h2>MARKTIVO-KONTO</h2>
+        <p id="account-status-detail" class="small-note">Konto erstellen oder anmelden, um deinen Spielstand online zu speichern.</p>
+        <form id="account-auth-form">
+          <div class="account-mode"><label><input type="radio" name="account-mode" value="login" checked> Anmelden</label><label><input type="radio" name="account-mode" value="register"> Registrieren</label></div>
+          <label class="account-field">Benutzername<input id="account-username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required></label>
+          <label class="account-field">Passwort<input id="account-password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></label>
+          <p class="small-note">Benutzername: 3–20 Zeichen. Passwort: mindestens 10 Zeichen. Keine E-Mail-Adresse erforderlich.</p>
+          <button id="account-submit" class="pixel-button primary" type="submit">WEITER</button>
+        </form>
+        <div id="account-user-actions" class="hidden">
+          <p id="cloud-save-status" class="cloud-save-status">Online-Spielstand wird geladen …</p>
+          <button id="account-delete-save" class="pixel-button danger" type="button">SPIELSTAND LÖSCHEN</button>
+          <button id="account-logout" class="pixel-button" type="button">ABMELDEN</button>
+        </div>
+        <p id="account-message" class="account-message" role="status"></p>
       </section>
 
       <section id="settings-panel" class="dialog-panel hidden">
