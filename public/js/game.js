@@ -14,77 +14,94 @@
       super("MarketScene");
       this.player = null;
       this.keys = null;
-      this.walls = null;
+      this.mapLayer = null;
     }
 
-    createTexture(key, draw, width, height) {
+    createTileAtlas() {
       var graphics = this.make.graphics({ x: 0, y: 0, add: false });
-      draw(graphics);
-      graphics.generateTexture(key, width, height);
+      // Tile 0: grass
+      graphics.fillStyle(0x47764a).fillRect(0, 0, 32, 32);
+      graphics.fillStyle(0x52824f).fillRect(4, 5, 3, 3).fillRect(22, 18, 4, 2);
+      graphics.fillStyle(0x3e6943).fillRect(14, 9, 2, 4).fillRect(7, 25, 3, 2);
+      // Tile 1: shop floor
+      graphics.fillStyle(0xc3b88d).fillRect(32, 0, 32, 32);
+      graphics.lineStyle(1, 0xb0a57e, 0.7).strokeRect(32, 0, 32, 32);
+      graphics.fillStyle(0xd0c49a).fillRect(35, 3, 2, 2);
+      // Tile 2: wall
+      graphics.fillStyle(0x77543b).fillRect(64, 0, 32, 32);
+      graphics.fillStyle(0x966d49).fillRect(64, 0, 32, 5);
+      graphics.fillStyle(0x4e392b).fillRect(64, 27, 32, 5);
+      graphics.lineStyle(1, 0x5c422f).strokeRect(64, 0, 32, 32);
+      graphics.generateTexture("marktivo-tiles", 96, 32);
       graphics.destroy();
     }
 
-    create() {
-      this.createTexture("grass-tile", function (g) {
-        g.fillStyle(0x47764a).fillRect(0, 0, 32, 32);
-        g.fillStyle(0x52824f).fillRect(4, 5, 3, 3).fillRect(22, 18, 4, 2);
-        g.fillStyle(0x3e6943).fillRect(14, 9, 2, 4).fillRect(7, 25, 3, 2);
-      }, 32, 32);
-      this.createTexture("floor-tile", function (g) {
-        g.fillStyle(0xc3b88d).fillRect(0, 0, 32, 32);
-        g.lineStyle(1, 0xb0a57e, 0.7).strokeRect(0, 0, 32, 32);
-        g.fillStyle(0xd0c49a).fillRect(3, 3, 2, 2);
-      }, 32, 32);
-      this.createTexture("wall-tile", function (g) {
-        g.fillStyle(0x77543b).fillRect(0, 0, 32, 32);
-        g.fillStyle(0x966d49).fillRect(0, 0, 32, 5);
-        g.fillStyle(0x4e392b).fillRect(0, 27, 32, 5);
-        g.lineStyle(1, 0x5c422f).strokeRect(0, 0, 32, 32);
-      }, 32, 32);
-      this.createTexture("player-sprite", function (g) {
-        g.fillStyle(0x263323).fillRect(8, 3, 16, 8);
-        g.fillStyle(0xe4b77b).fillRect(10, 7, 12, 10);
-        g.fillStyle(0x344f85).fillRect(7, 17, 18, 10);
-        g.fillStyle(0xf0d4a0).fillRect(5, 18, 3, 7).fillRect(24, 18, 3, 7);
-        g.fillStyle(0x4b3329).fillRect(8, 26, 6, 4).fillRect(18, 26, 6, 4);
-        g.fillStyle(0x202820).fillRect(13, 11, 2, 2).fillRect(19, 11, 2, 2);
-      }, 32, 32);
+    createPlayerTexture() {
+      var graphics = this.make.graphics({ x: 0, y: 0, add: false });
+      graphics.fillStyle(0x263323).fillRect(8, 3, 16, 8);
+      graphics.fillStyle(0xe4b77b).fillRect(10, 7, 12, 10);
+      graphics.fillStyle(0x344f85).fillRect(7, 17, 18, 10);
+      graphics.fillStyle(0xf0d4a0).fillRect(5, 18, 3, 7).fillRect(24, 18, 3, 7);
+      graphics.fillStyle(0x4b3329).fillRect(8, 26, 6, 4).fillRect(18, 26, 6, 4);
+      graphics.fillStyle(0x202820).fillRect(13, 11, 2, 2).fillRect(19, 11, 2, 2);
+      graphics.generateTexture("player-sprite", 32, 32);
+      graphics.destroy();
+    }
 
-      this.physics.world.setBounds(0, 0, 1800, 1300);
-      this.add.tileSprite(0, 0, 1800, 1300, "grass-tile").setOrigin(0);
+    createWorldMap() {
+      var columns = 56;
+      var rows = 40;
+      var data = Array.from({ length: rows }, function () {
+        return Array(columns).fill(1);
+      });
 
-      // Zufahrt und Eingangsbereich
-      this.add.rectangle(900, 1010, 520, 170, 0x9a9a82).setStrokeStyle(4, 0x777765);
-      this.add.rectangle(900, 910, 180, 34, 0xb6b29a);
+      // Rasterbasierte Ladenfläche: 26 x 18 Felder, mit Eingang an der Südseite.
+      var left = 15, right = 40, top = 10, bottom = 27;
+      for (var y = top + 1; y < bottom; y++) {
+        for (var x = left + 1; x < right; x++) data[y][x] = 2;
+      }
+      for (var x = left; x <= right; x++) {
+        data[top][x] = 3;
+        if (x < 27 || x > 29) data[bottom][x] = 3;
+      }
+      for (var y = top; y <= bottom; y++) {
+        data[y][left] = 3;
+        data[y][right] = 3;
+      }
 
-      // Das erste, noch leere Ladenlokal
-      this.add.tileSprite(900, 620, 800, 520, "floor-tile");
-      this.add.rectangle(900, 620, 800, 520, 0x000000, 0).setStrokeStyle(5, 0x403629);
+      var map = this.make.tilemap({ data: data, tileWidth: 32, tileHeight: 32 });
+      var tileset = map.addTilesetImage("marktivo-tiles", "marktivo-tiles", 32, 32, 0, 0);
+      this.mapLayer = map.createLayer(0, tileset, 0, 0);
+      this.mapLayer.setDepth(1);
+      this.mapLayer.setCollision([3]);
 
-      this.walls = this.physics.add.staticGroup();
-      this.addWall(900, 360, 800, 32);
-      this.addWall(500, 620, 32, 520);
-      this.addWall(1300, 620, 32, 520);
-      this.addWall(670, 880, 340, 32);
-      this.addWall(1130, 880, 340, 32);
-
+      // Einfahrt und Vorplatz außerhalb des Gebäudes.
+      this.add.rectangle(900, 1080, 560, 150, 0x9a9a82).setStrokeStyle(4, 0x777765).setDepth(0);
+      this.add.rectangle(900, 970, 180, 34, 0xb6b29a).setDepth(0);
       this.add.text(900, 410, "MARKTIVO · DEIN MARKT", {
         fontFamily: "monospace", fontSize: "16px", color: "#786b4f",
         fontStyle: "bold", resolution: 2
-      }).setOrigin(0.5).setAlpha(0.75);
+      }).setOrigin(0.5).setAlpha(0.75).setDepth(2);
+    }
 
+    create() {
+      this.createTileAtlas();
+      this.createPlayerTexture();
+      this.createWorldMap();
+
+      this.physics.world.setBounds(0, 0, 1792, 1280);
       this.player = this.physics.add.sprite(900, 810, "player-sprite");
       this.player.setDepth(3);
       this.player.setCollideWorldBounds(true);
       this.player.body.setSize(16, 14).setOffset(8, 15);
-      this.physics.add.collider(this.player, this.walls);
+      this.physics.add.collider(this.player, this.mapLayer);
 
       this.keys = this.input.keyboard.addKeys({
         up: "W", down: "S", left: "A", right: "D",
         upArrow: "UP", downArrow: "DOWN", leftArrow: "LEFT", rightArrow: "RIGHT"
       });
 
-      this.cameras.main.setBounds(0, 0, 1800, 1300);
+      this.cameras.main.setBounds(0, 0, 1792, 1280);
       this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
       this.cameras.main.setZoom(1.25);
       this.input.on("wheel", function (_pointer, _objects, _dx, dy) {
@@ -93,14 +110,6 @@
 
       window.marktivoGameScene = this;
       window.marktivoSetZoom = (value) => this.cameras.main.setZoom(Phaser.Math.Clamp(value, 0.7, 1.8));
-    }
-
-    addWall(x, y, width, height) {
-      var wall = this.walls.create(x, y, "wall-tile");
-      wall.setDisplaySize(width, height);
-      wall.refreshBody();
-      wall.setDepth(2);
-      return wall;
     }
 
     update() {
