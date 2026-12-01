@@ -123,5 +123,7 @@
   });
 
   window.marktivoAccount = { queueSave, isSignedIn: () => !!currentUser };
+  window.setInterval(() => { if (currentUser && window.marktivoManagement) queueSave(window.marktivoManagement.state()); }, 15000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && currentUser && window.marktivoManagement) queueSave(window.marktivoManagement.state()); });
   window.addEventListener("load", checkSession);
 })();
