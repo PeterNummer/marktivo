@@ -3,6 +3,14 @@
   "name": "marktivo",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marktivo-db",
+      "database_id": "6b757640-72eb-4074-a490-860ff20f77d9",
+      "migrations_dir": "migrations"
+    }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
