@@ -16,7 +16,7 @@ const defaults={cash:10000,day:1,minute:480,open:false,stock:{},staff:[],placed:
 let s;try{s=Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){s=Object.assign({},defaults);}
 s.stock=s.stock||{};s.staff=s.staff||[];s.placed=s.placed||[];s.pendingOrders=s.pendingOrders||[];
 products.forEach(p=>{if(typeof s.stock[p.id]!=="number")s.stock[p.id]=20;});
-let root,toastTimer,preview=null,objectLayer=null,gameScene=null,buildMode=false,activeTab="build";
+let root,toastTimer,preview=null,gameScene=null,buildMode=false,activeTab="build",placedVisuals=[];
 const euro=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n);
 const time=()=>String(Math.floor(s.minute/60)).padStart(2,"0")+":"+String(s.minute%60).padStart(2,"0");
 function say(t){let e=document.getElementById("mv-toast");if(!e){e=document.createElement("div");e.id="mv-toast";document.getElementById("game-shell").appendChild(e);}e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2200);}
@@ -35,8 +35,8 @@ if(o.type==="shelf"||o.type==="fridge"||o.type==="freezer"){g.fillStyle(0xffffff
 else if(o.type==="checkout"||o.type==="sb"){g.fillStyle(0x343b32).fillRect(x+w-18,y+4,12,8);g.fillStyle(0xeee0ae).fillRect(x+6,y+5,Math.max(12,w-32),5);g.fillStyle(0x3c453a).fillRect(x+6,y+h-9,w-12,4);}
 else if(o.type==="plant"){g.fillStyle(0x70472e).fillRect(x+10,y+h-10,w-20,7);g.fillStyle(0x4b9b4d).fillCircle(o.x,o.y-2,9);g.fillStyle(0x75b95b).fillCircle(o.x-5,o.y+1,5);g.fillCircle(o.x+5,o.y+1,5);}
 else{g.fillStyle(0xfff0b0,.9).fillCircle(o.x,o.y,7);g.lineStyle(2,0x604c2c).strokeCircle(o.x,o.y,10);}
-const label=gameScene.add.text(o.x,y+h-13,f.name,{fontFamily:"monospace",fontSize:"8px",color:"#fff4d2",backgroundColor:"#30271e",padding:{x:3,y:2}}).setOrigin(.5).setDepth(5);o._graphics=g;o._label=label;}
-function redrawFurniture(){if(!gameScene)return;if(objectLayer)objectLayer.clear(true,true);objectLayer=gameScene.add.container(0,0).setDepth(4);s.placed.forEach(o=>drawFurniture(o));}
+const label=gameScene.add.text(o.x,y+h-13,f.name,{fontFamily:"monospace",fontSize:"8px",color:"#fff4d2",backgroundColor:"#30271e",padding:{x:3,y:2}}).setOrigin(.5).setDepth(5);placedVisuals.push({graphics:g,label});}
+function redrawFurniture(){if(!gameScene)return;placedVisuals.forEach(v=>{v.graphics.destroy();v.label.destroy();});placedVisuals=[];s.placed.forEach(o=>drawFurniture(o));}
 function removeFurniture(event){const p=worldPoint(event);if(!p)return;const idx=s.placed.findIndex(o=>{const f=item(o.type);return f&&p.x>=o.x-f.w*GRID/2&&p.x<=o.x+f.w*GRID/2&&p.y>=o.y-f.h*GRID/2&&p.y<=o.y+f.h*GRID/2;});if(idx<0)return;const o=s.placed[idx],f=item(o.type);s.cash+=Math.floor(f.price*.5);s.placed.splice(idx,1);redrawFurniture();save(true);say(f.name+" verkauft · 50 % erstattet");}
 function placeFurniture(event){if(!buildMode||!s.selected)return;const f=item(s.selected),p=worldPoint(event);if(!f||!p)return;const r=snapped(p,f);if(!inStore(r))return say("Bitte innerhalb der Ladenfläche platzieren.");if(overlaps(r))return say("Der Platz ist bereits belegt.");if(s.cash<f.price)return say("Nicht genug Geld.");s.cash-=f.price;s.placed.push({type:f.id,x:r.x,y:r.y});drawFurniture(s.placed[s.placed.length-1]);save(true);say(f.name+" platziert.");}
 function showPage(name){activeTab=name;root.querySelectorAll("[data-page]").forEach(x=>x.hidden=x.dataset.page!==name);root.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));if(name!=="build")setBuildMode(null);}
