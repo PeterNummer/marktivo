@@ -137,3 +137,13 @@ h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); letter-spacing: 5px; color: #
 #mv-management-ui.build-active .mv-build-note{display:block}
 #mv-management-ui.build-active .mv-bar{border-bottom-color:#f0c96b}
 #mv-objects{display:none!important}
+
+/* Warehouse inventory */
+.mv-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mv-tabs button{font-size:9px;padding:8px 2px}
+.mv-storage-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 8px;border-bottom:1px solid #536548;background:#ffffff08}
+.mv-storage-row span{display:grid;gap:3px;color:#f5efd7;font-weight:bold}
+.mv-storage-row small{font-size:9px;color:#b9c9ad;font-weight:normal}
+.mv-storage-row b{color:#f0c96b;white-space:nowrap}
+.mv-delivery{padding:9px;background:#344d38;border:1px solid #8aab70;border-radius:3px}
+.mv-panel [data-page="storage"] h4{color:#f0c96b;margin:14px 0 6px}
