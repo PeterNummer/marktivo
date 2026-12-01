@@ -96,13 +96,20 @@
       setSignedIn(result.user);
       $("account-password").value = "";
       message(mode === "register" ? "Konto erstellt. Willkommen bei MARKTIVO!" : "Erfolgreich angemeldet.", false);
-      await syncAfterLogin();
+      try {
+        await syncAfterLogin();
+      } catch (_) {
+        $("cloud-save-status").textContent = "Konto aktiv, aber Online-Spielstand konnte nicht synchronisiert werden.";
+        message("Konto erfolgreich erstellt bzw. Anmeldung erfolgreich. Die Spielstand-Synchronisierung hat noch ein Problem.", true);
+      }
     } catch (error) {
       const messages = {
         DATABASE_NOT_CONFIGURED: "Die Online-Datenbank ist noch nicht eingerichtet.",
         USERNAME_INVALID: "Benutzername: 3–20 Zeichen, nur Buchstaben, Zahlen und _.",
         PASSWORD_INVALID: "Das Passwort muss 10–128 Zeichen lang sein.",
         USERNAME_TAKEN: "Dieser Benutzername ist bereits vergeben.",
+        DATABASE_NOT_CONFIGURED: "Die Datenbankbindung DB fehlt im veröffentlichten Worker.",
+        SERVER_ERROR: "Serverfehler: Prüfe, ob die D1-Tabellen angelegt und der Worker neu veröffentlicht wurden.",
         LOGIN_FAILED: "Benutzername oder Passwort ist falsch."
       };
       message(messages[error.message] || "Anmeldung fehlgeschlagen. Bitte versuche es erneut.", true);
