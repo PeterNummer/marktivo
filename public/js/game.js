@@ -59,7 +59,7 @@
 
       // Das erste, noch leere Ladenlokal
       this.add.tileSprite(900, 620, 800, 520, "floor-tile");
-      this.add.rectangle(900, 620, 800, 520).setStrokeStyle(5, 0x403629);
+      this.add.rectangle(900, 620, 800, 520, 0x000000, 0).setStrokeStyle(5, 0x403629);
 
       this.walls = this.physics.add.staticGroup();
       this.addWall(900, 360, 800, 32);
