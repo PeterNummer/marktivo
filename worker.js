@@ -57,10 +57,10 @@ async function createSession(userId, db) {
   return token;
 }
 async function handleApi(request, env, url) {
+  const path = url.pathname;
+  if (path === "/api/health") return json({ ok: true, game: "MARKTIVO", version: "0.2.0", status: env.DB ? "online-save-ready" : "database-setup-required" });
   if (!env.DB) return json({ error: "DATABASE_NOT_CONFIGURED" }, 503);
   const db = env.DB;
-  const path = url.pathname;
-  if (path === "/api/health") return json({ ok: true, game: "MARKTIVO", version: "0.2.0", status: "online-save-ready" });
 
   if (path === "/api/auth/register" && request.method === "POST") {
     const body = await readJson(request);
