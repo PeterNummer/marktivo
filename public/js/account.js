@@ -5,6 +5,7 @@
   let syncTimer = null;
   let syncing = false;
   let queuedSave = null;
+  let saveDeleted = false;
 
   async function api(path, options = {}) {
     const response = await fetch(path, {
@@ -46,6 +47,7 @@
   }
   function queueSave(save) {
     if (!currentUser) return;
+    saveDeleted = false;
     queuedSave = JSON.parse(JSON.stringify(save));
     $("cloud-save-status").textContent = "Speichern …";
     clearTimeout(syncTimer);
@@ -116,6 +118,9 @@
     if (!window.confirm("Möchtest du deinen ONLINE-Spielstand wirklich unwiderruflich löschen? Dein Konto bleibt bestehen und ein neuer Spielstand kann später angelegt werden.")) return;
     try {
       await api("/api/save", { method: "DELETE" });
+      saveDeleted = true;
+      queuedSave = null;
+      clearTimeout(syncTimer);
       if (window.marktivoManagement) window.marktivoManagement.resetState();
       message("Dein Online-Spielstand wurde gelöscht.", false);
       $("cloud-save-status").textContent = "Noch kein Online-Spielstand vorhanden";
@@ -123,7 +128,7 @@
   });
 
   window.marktivoAccount = { queueSave, isSignedIn: () => !!currentUser };
-  window.setInterval(() => { if (currentUser && window.marktivoManagement) queueSave(window.marktivoManagement.state()); }, 15000);
+  window.setInterval(() => { if (currentUser && !saveDeleted && window.marktivoManagement) queueSave(window.marktivoManagement.state()); }, 15000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && currentUser && window.marktivoManagement) queueSave(window.marktivoManagement.state()); });
   window.addEventListener("load", checkSession);
 })();
