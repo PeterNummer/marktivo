@@ -58,7 +58,18 @@ async function createSession(userId, db) {
 }
 async function handleApi(request, env, url) {
   const path = url.pathname;
-  if (path === "/api/health") return json({ ok: true, game: "MARKTIVO", version: "0.2.0", status: env.DB ? "online-save-ready" : "database-setup-required" });
+  if (path === "/api/health") {
+    if (!env.DB) return json({ ok: false, game: "MARKTIVO", database: "binding-missing", missingTables: ["users", "sessions", "saves"] }, 503);
+    try {
+      const result = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users', 'sessions', 'saves')").all();
+      const found = (result.results || []).map(row => row.name);
+      const missingTables = ["users", "sessions", "saves"].filter(name => !found.includes(name));
+      return json({ ok: missingTables.length === 0, game: "MARKTIVO", version: "0.2.1", database: missingTables.length ? "tables-missing" : "ready", missingTables }, missingTables.length ? 503 : 200);
+    } catch (error) {
+      console.error("MARKTIVO D1 health check failed:", error);
+      return json({ ok: false, database: "query-failed", diagnostic: String(error && error.message || "unknown").slice(0, 180) }, 503);
+    }
+  }
   if (!env.DB) return json({ error: "DATABASE_NOT_CONFIGURED" }, 503);
   const db = env.DB;
 
@@ -143,6 +154,9 @@ export default {
         const message = error && error.message;
         if (message === "REQUEST_TOO_LARGE") return json({ error: "REQUEST_TOO_LARGE" }, 413);
         if (message === "INVALID_JSON") return json({ error: "INVALID_JSON" }, 400);
+        console.error("MARKTIVO API error:", error);
+        if (/no such table/i.test(String(message || ""))) return json({ error: "DATABASE_SETUP_INCOMPLETE" }, 503);
+        if (/no such column/i.test(String(message || ""))) return json({ error: "DATABASE_SCHEMA_MISMATCH" }, 503);
         return json({ error: "SERVER_ERROR" }, 500);
       }
     }
