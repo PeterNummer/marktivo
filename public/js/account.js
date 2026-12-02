@@ -112,7 +112,7 @@
         DATABASE_NOT_CONFIGURED: "Die D1-Datenbankbindung DB fehlt im veröffentlichten Worker.",
         DATABASE_SETUP_INCOMPLETE: "Die D1-Tabellen fehlen. Bitte migrations/0001_accounts_and_saves.sql im SQL-Editor ausführen.",
         DATABASE_SCHEMA_MISMATCH: "Die D1-Tabellen haben nicht die erwartete Struktur. Bitte Migration prüfen.",
-        SERVER_ERROR: "Der Server konnte die Anfrage nicht verarbeiten."
+        SERVER_ERROR: "Der Server konnte die Anfrage nicht verarbeiten.",
         LOGIN_FAILED: "Benutzername oder Passwort ist falsch."
       };
       message((messages[error.message] || "Anmeldung fehlgeschlagen. Bitte versuche es erneut.") + (error.diagnostic ? " (" + error.diagnostic + ")" : ""), true);
