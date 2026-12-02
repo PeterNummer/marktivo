@@ -186,7 +186,7 @@
       this.employeeSprites = [];
       staff.forEach((worker, index) => {
         const body = this.add.sprite(0, 0, "marktivo-employee").setScale(0.9);
-        const tagText = worker.role === "Kassierer" ? "KASSE" : worker.role === "Regalauffüller" ? "REGAL" : "LAGER";
+        const tagText = worker.role === "Kassierer" ? "KASSE" : (worker.permanentStockRole || worker.role === "Lager- & Regalmitarbeiter") ? "LAGER/REGAL" : worker.role === "Regalauffüller" ? "REGAL" : "LAGER";
         const tag = this.add.text(0, 20, tagText, {fontFamily:"monospace",fontSize:"8px",color:"#ffffff",backgroundColor:"#28543a",padding:{x:3,y:2}}).setOrigin(0.5);
         const container = this.add.container(900 + (index % 3) * 24, 800 + Math.floor(index / 3) * 24, [body, tag]).setDepth(5);
         const bob = this.tweens.add({targets:body,y:{from:0,to:-3},angle:{from:-3,to:3},yoyo:true,repeat:-1,duration:360+(index%3)*70,ease:"Sine.easeInOut"});
@@ -236,10 +236,11 @@
         const role = employee.worker.role;
         let target = null;
         if (role === "Kassierer" && checkout) target = {x:checkout.x,y:checkout.y+42};
-        else if (role === "Regalauffüller" && shelves.length) {
+        else if ((role === "Regalauffüller" || role === "Lager- & Regalmitarbeiter") && shelves.length) {
           const shelf = shelves[Math.floor((now / 3200 + employee.phase) % shelves.length)];
           target = {x:shelf.x,y:shelf.y+38};
         } else if (role === "Lagerarbeiter") target = {x:900,y:900};
+        if ((employee.worker.permanentStockRole || role === "Lager- & Regalmitarbeiter") && (!shelves.length || Math.floor(now / 5000) % 2 === 1)) target = {x:900,y:900};
         if (!target) return;
         const c = employee.container, dx = target.x-c.x, dy = target.y-c.y, dist = Math.hypot(dx,dy);
         if (dist > 5) { const step = Math.min(dist, 34 * this.game.loop.delta / 1000); c.x += dx/dist*step; c.y += dy/dist*step; employee.body.setFlipX(dx < 0); }
