@@ -36,6 +36,11 @@
     currentUser = user || null;
     $("account-status").textContent = user ? "Angemeldet als " + user.username : "Nicht angemeldet";
     $("account-open").textContent = user ? "KONTO" : "ANMELDEN";
+    $("account-status-detail").textContent = user
+      ? "Du bist als " + user.username + " angemeldet. Dein Spielstand wird online gespeichert."
+      : "Konto erstellen oder anmelden, um deinen Spielstand online zu speichern.";
+    if (user) $("cloud-save-status").textContent = "Angemeldet – Online-Spielstand wird geprüft …";
+    else $("cloud-save-status").textContent = "Melde dich an, um online zu speichern";
     $("account-logout").classList.toggle("hidden", !user);
     $("account-delete-save").classList.toggle("hidden", !user);
     $("account-auth-form").classList.toggle("hidden", !!user);
