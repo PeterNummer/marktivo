@@ -18,7 +18,7 @@ s.stock=s.stock||{};s.backstock=s.backstock||{};s.staff=s.staff||[];s.placed=s.p
 products.forEach(p=>{if(typeof s.stock[p.id]!=="number")s.stock[p.id]=20;});
 function isDisplayFurniture(o){return o&&["shelf","fridge","freezer"].includes(o.type);}
 let initialShelfIndex=0;s.placed.forEach(o=>{if(isDisplayFurniture(o)&&!products.some(p=>p.id===o.productId)){o.productId=products[initialShelfIndex%products.length].id;initialShelfIndex++;}});
-function ensureStockEmployee(){if(!s.staff.some(x=>x.permanentStockRole)){s.staff.unshift({id:"marktivo-stockkeeper",role:"Lager- & Regalmitarbeiter",wage:90,permanentStockRole:true});}s.staff=s.staff.filter(x=>x.role!=="Lagerarbeiter"&&x.role!=="Regalauffüller");}
+function ensureStockEmployee(){const worker=s.staff.find(x=>x.permanentStockRole);if(!worker){s.staff.unshift({id:"marktivo-stockkeeper",role:"Lager- & Regalmitarbeiter",wage:45,permanentStockRole:true});}else{worker.wage=45;}s.staff=s.staff.filter(x=>x.role!=="Lagerarbeiter"&&x.role!=="Regalauffüller");}
 ensureStockEmployee();
 let root,toastTimer,preview=null,gameScene=null,buildMode=false,activeTab="build",placedVisuals=[],restockCounter=0,buildRotation=0,lastPointerX=0,lastPointerY=0;
 const euro=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n);
