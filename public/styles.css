@@ -374,3 +374,39 @@ button, select, input {
   .mv-item-copy b { font-size: 12px; }
   .mv-item-copy small { font-size: 11px; }
 }
+
+
+/* Fix: Bestellmenge immer deutlich lesbar anzeigen */
+#mv-management-ui .mv-goods-row .mv-quantity-label {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-width: 100px !important;
+  color: #fff9e8 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+#mv-management-ui .mv-goods-row input.mv-order-quantity {
+  display: block !important;
+  width: 100px !important;
+  min-width: 100px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 6px 10px !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #080f0b !important;
+  border: 2px solid #f0c96b !important;
+  border-radius: 4px !important;
+  font: bold 16px/1.2 "Trebuchet MS", Arial, sans-serif !important;
+  text-align: center !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color-scheme: dark;
+}
+#mv-management-ui .mv-goods-row input.mv-order-quantity:focus {
+  outline: 3px solid #f0c96b !important;
+  outline-offset: 2px !important;
+}
