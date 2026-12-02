@@ -19,6 +19,7 @@
     if (!response.ok) {
       const error = new Error(data.error || "REQUEST_FAILED");
       error.status = response.status;
+      error.diagnostic = data.diagnostic || "";
       throw error;
     }
     return data;
@@ -108,11 +109,13 @@
         USERNAME_INVALID: "Benutzername: 3–20 Zeichen, nur Buchstaben, Zahlen und _.",
         PASSWORD_INVALID: "Das Passwort muss 10–128 Zeichen lang sein.",
         USERNAME_TAKEN: "Dieser Benutzername ist bereits vergeben.",
-        DATABASE_NOT_CONFIGURED: "Die Datenbankbindung DB fehlt im veröffentlichten Worker.",
-        SERVER_ERROR: "Serverfehler: Prüfe, ob die D1-Tabellen angelegt und der Worker neu veröffentlicht wurden.",
+        DATABASE_NOT_CONFIGURED: "Die D1-Datenbankbindung DB fehlt im veröffentlichten Worker.",
+        DATABASE_SETUP_INCOMPLETE: "Die D1-Tabellen fehlen. Bitte migrations/0001_accounts_and_saves.sql im SQL-Editor ausführen.",
+        DATABASE_SCHEMA_MISMATCH: "Die D1-Tabellen haben nicht die erwartete Struktur. Bitte Migration prüfen.",
+        SERVER_ERROR: "Der Server konnte die Anfrage nicht verarbeiten."
         LOGIN_FAILED: "Benutzername oder Passwort ist falsch."
       };
-      message(messages[error.message] || "Anmeldung fehlgeschlagen. Bitte versuche es erneut.", true);
+      message((messages[error.message] || "Anmeldung fehlgeschlagen. Bitte versuche es erneut.") + (error.diagnostic ? " (" + error.diagnostic + ")" : ""), true);
     } finally { button.disabled = false; }
   });
   $("account-logout").addEventListener("click", async () => {
