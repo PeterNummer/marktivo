@@ -102,7 +102,8 @@
       });
 
       this.cameras.main.setBounds(0, 0, 1792, 1280);
-      this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+      this.cameras.main.roundPixels = true;
+      this.cameras.main.startFollow(this.player, true, 1, 1);
       this.cameras.main.setZoom(1.25);
       this.input.on("wheel", function (_pointer, _objects, _dx, dy) {
         this.cameras.main.setZoom(Phaser.Math.Clamp(this.cameras.main.zoom - dy * 0.001, 0.7, 1.8));
