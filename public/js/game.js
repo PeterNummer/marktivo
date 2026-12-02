@@ -160,45 +160,82 @@
     }
 
     spawnCustomer() {
-      if (this.customers.length >= 8) return;
-      const sprite = this.add.sprite(900, 1015, "marktivo-customer").setDepth(5).setScale(0.9);
-      this.customers.push({ sprite: sprite, targetX: Phaser.Math.Between(570, 1210), targetY: Phaser.Math.Between(430, 790), leaving: false, createdAt: this.time.now });
+      const state = this.getManagementState();
+      if (this.customers.length >= 6 || !state || !state.open) return;
+      const shelves = (state.placed || []).filter(o => ["shelf", "fridge", "freezer"].includes(o.type));
+      const checkouts = (state.placed || []).filter(o => ["checkout", "sb"].includes(o.type));
+      if (!shelves.length || !checkouts.length) return;
+      const shelf = Phaser.Utils.Array.GetRandom(shelves);
+      const checkout = Phaser.Utils.Array.GetRandom(checkouts);
+      const sprite = this.add.sprite(900, 970, "marktivo-customer").setDepth(5).setScale(0.9);
+      const bob = this.tweens.add({ targets: sprite, scaleY: { from: 0.9, to: 1.02 }, yoyo: true, repeat: -1, duration: 190, ease: "Sine.easeInOut" });
+      this.customers.push({
+        sprite, bob, path: [{x:900,y:900},{x:900,y:830},{x:shelf.x,y:shelf.y+34},{x:checkout.x,y:checkout.y+38},{x:900,y:830},{x:900,y:900},{x:900,y:970}],
+        pathIndex: 0, waitUntil: 0, phase: "enter"
+      });
     }
 
     syncEmployees() {
       const state = this.getManagementState();
       const staff = state && Array.isArray(state.staff) ? state.staff : [];
-      if (staff.length === this.employeeSprites.length) return;
-      this.employeeSprites.forEach(employee => employee.destroy());
+      const signature = staff.map(x => x.id + ":" + x.role).join("|");
+      if (signature === this.employeeSignature) return;
+      this.employeeSignature = signature;
+      this.employeeSprites.forEach(employee => { if (employee.bob) employee.bob.remove(); employee.container.destroy(); });
       this.employeeSprites = [];
-      const positions = [{x:1120,y:770},{x:1160,y:770},{x:1060,y:690},{x:740,y:520},{x:900,y:520},{x:1050,y:520}];
       staff.forEach((worker, index) => {
-        const pos = positions[index % positions.length];
         const body = this.add.sprite(0, 0, "marktivo-employee").setScale(0.9);
-        const tag = this.add.text(0, 20, worker.role === "Kassierer" ? "Kasse" : worker.role === "Regalauffüller" ? "Regale" : "Lager", { fontFamily: "monospace", fontSize: "8px", color: "#ffffff", backgroundColor: "#28543a", padding: {x:3,y:2} }).setOrigin(0.5);
-        this.employeeSprites.push(this.add.container(pos.x, pos.y, [body, tag]).setDepth(5));
+        const tagText = worker.role === "Kassierer" ? "KASSE" : worker.role === "Regalauffüller" ? "REGAL" : "LAGER";
+        const tag = this.add.text(0, 20, tagText, {fontFamily:"monospace",fontSize:"8px",color:"#ffffff",backgroundColor:"#28543a",padding:{x:3,y:2}}).setOrigin(0.5);
+        const container = this.add.container(900 + (index % 3) * 24, 800 + Math.floor(index / 3) * 24, [body, tag]).setDepth(5);
+        const bob = this.tweens.add({targets:body,y:{from:0,to:-3},angle:{from:-3,to:3},yoyo:true,repeat:-1,duration:360+(index%3)*70,ease:"Sine.easeInOut"});
+        this.employeeSprites.push({worker,container,body,bob,phase:index*1.7});
       });
     }
 
     updateCharacters() {
-      const state = this.getManagementState();
-      const now = this.time.now;
+      const state = this.getManagementState(), now = this.time.now;
       if (now >= this.nextStaffSyncAt) { this.syncEmployees(); this.nextStaffSyncAt = now + 500; }
-      if (state && state.open && now >= this.nextCustomerAt) { this.spawnCustomer(); this.nextCustomerAt = now + Phaser.Math.Between(3500, 6500); }
+      if (state && state.open && now >= this.nextCustomerAt) { this.spawnCustomer(); this.nextCustomerAt = now + Phaser.Math.Between(2500, 4200); }
       this.customers = this.customers.filter(customer => {
         const sprite = customer.sprite;
         if (!sprite.active) return false;
-        if (!customer.leaving && now - customer.createdAt > 9000) { customer.leaving = true; customer.targetX = 900; customer.targetY = 1015; }
-        const dx = customer.targetX - sprite.x, dy = customer.targetY - sprite.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        if (distance < 5) {
-          if (customer.leaving) { sprite.destroy(); return false; }
-          customer.targetX = Phaser.Math.Between(570, 1210); customer.targetY = Phaser.Math.Between(430, 790);
-        } else {
-          const step = Math.min(distance, 42 * this.game.loop.delta / 1000);
-          sprite.x += dx / distance * step; sprite.y += dy / distance * step;
+        if (customer.waitUntil > now) return true;
+        const target = customer.path[customer.pathIndex];
+        if (!target) { if (customer.bob) customer.bob.remove(); sprite.destroy(); return false; }
+        const dx = target.x - sprite.x, dy = target.y - sprite.y, distance = Math.hypot(dx, dy);
+        if (distance < 7) {
+          if (customer.phase === "shelf") { customer.phase = "checkout"; customer.pathIndex++; }
+          else if (customer.phase === "checkout") {
+            if (window.marktivoManagement && window.marktivoManagement.completeSale) window.marktivoManagement.completeSale();
+            customer.phase = "exit"; customer.pathIndex++;
+          } else {
+            customer.pathIndex++;
+            if (customer.pathIndex === 2) customer.phase = "shelf";
+          }
+          if (customer.pathIndex >= customer.path.length) { if (customer.bob) customer.bob.remove(); sprite.destroy(); return false; }
+          customer.waitUntil = now + (customer.phase === "checkout" ? 1100 : 120);
+          return true;
         }
+        sprite.setFlipX(dx < 0);
+        const step = Math.min(distance, 58 * this.game.loop.delta / 1000);
+        sprite.x += dx / distance * step; sprite.y += dy / distance * step;
         return true;
+      });
+      const shelves = (state && state.placed || []).filter(o => ["shelf","fridge","freezer"].includes(o.type));
+      const checkout = (state && state.placed || []).find(o => o.type === "checkout" || o.type === "sb");
+      this.employeeSprites.forEach(employee => {
+        const role = employee.worker.role;
+        let target = null;
+        if (role === "Kassierer" && checkout) target = {x:checkout.x,y:checkout.y+42};
+        else if (role === "Regalauffüller" && shelves.length) {
+          const shelf = shelves[Math.floor((now / 3200 + employee.phase) % shelves.length)];
+          target = {x:shelf.x,y:shelf.y+38};
+        } else if (role === "Lagerarbeiter") target = {x:900,y:900};
+        if (!target) return;
+        const c = employee.container, dx = target.x-c.x, dy = target.y-c.y, dist = Math.hypot(dx,dy);
+        if (dist > 5) { const step = Math.min(dist, 34 * this.game.loop.delta / 1000); c.x += dx/dist*step; c.y += dy/dist*step; employee.body.setFlipX(dx < 0); }
+        else employee.body.setFlipX(false);
       });
     }
 
