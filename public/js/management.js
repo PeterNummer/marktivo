@@ -56,7 +56,7 @@ document.getElementById("game-canvas").addEventListener("pointermove",e=>{lastPo
 document.getElementById("game-canvas").addEventListener("pointerdown",e=>{if(!root.classList.contains("playing"))return;if(e.button===2||(e.button===0&&e.shiftKey)){e.preventDefault();removeFurniture(e);return;}if(buildMode&&e.button===0)placeFurniture(e);});
 document.getElementById("game-canvas").addEventListener("contextmenu",e=>e.preventDefault());
 document.getElementById("play-button").addEventListener("click",()=>{root.classList.add("playing");setBuildMode(null);});
-["main-menu-button","settings-button","about-button","pause-button","settings-back","about-back"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("click",()=>{setBuildMode(null);root.classList.remove("build-active");});});
+["main-menu-button","settings-button","about-button","pause-button","settings-back","about-back"].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener("click",()=>{setBuildMode(null);root.classList.remove("build-active");closeRegister();});});
 document.getElementById("resume-button").addEventListener("click",()=>{root.classList.add("playing");});
 document.addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const t=e.target;if(t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable))return;if(e.key.toLowerCase()==="r"&&window.marktivoGameStarted&&buildMode){e.preventDefault();e.stopPropagation();buildRotation=(buildRotation+90)%360;if(lastPointerX||lastPointerY)drawPreview({clientX:lastPointerX,clientY:lastPointerY});say("Ausrichtung: "+(buildRotation===0?"horizontal":"vertikal"));return;}if(e.key.toLowerCase()==="b"&&window.marktivoGameStarted){e.preventDefault();e.stopPropagation();root.classList.add("playing");if(activeTab!=="build")showPage("build");const panel=root.querySelector("#mv-panel");const opening=!panel.classList.contains("expanded");panel.classList.toggle("expanded",opening);if(!opening)setBuildMode(null);}},true);
 redrawFurniture();render();
@@ -85,12 +85,19 @@ function openRegister(order){
  for(let i=0;i<Math.min(3,candidates.length);i++){const p=candidates[Math.floor(Math.random()*candidates.length)];if(!chosen.some(x=>x.id===p.id))chosen.push(p);}
  activeRegister.items=chosen.map(p=>({id:p.id,scanned:false}));
  activeRegister.total=0;
- items.innerHTML=activeRegister.items.map((entry,i)=>{const p=products.find(x=>x.id===entry.id);return '<div draggable="true" data-register-item="'+i+'" style="background:#d8c49a;color:#30271e;border:2px solid #6f5635;border-radius:5px;padding:9px;cursor:grab;min-width:110px;text-align:center"><b>'+p.name+'</b><br>'+euro(p.price)+'</div>';}).join("");
- items.querySelectorAll("[draggable=true]").forEach(el=>el.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",el.dataset.registerItem)));
+ items.innerHTML=activeRegister.items.map((entry,i)=>{const p=products.find(x=>x.id===entry.id);return '<div data-register-item="'+i+'" style="user-select:none;touch-action:none;background:#d8c49a;color:#30271e;border:2px solid #6f5635;border-radius:5px;padding:9px;cursor:grab;min-width:110px;text-align:center"><b>'+p.name+'</b><br>'+euro(p.price)+'<small style="display:block">Ziehen oder antippen</small></div>';}).join("");
  const scanner=document.getElementById("mv-scanner");
+ const scanItem=(i)=>{const entry=activeRegister&&activeRegister.items[i];if(!entry||entry.scanned)return;const p=products.find(x=>x.id===entry.id);if(!p||s.stock[p.id]<=0)return;entry.scanned=true;activeRegister.total+=p.price;const card=items.querySelector('[data-register-item="'+i+'"]');if(card){card.style.opacity=".35";card.style.textDecoration="line-through";card.style.cursor="default";}document.getElementById("mv-register-total").textContent=euro(activeRegister.total);document.getElementById("mv-register-status").textContent=activeRegister.items.filter(x=>x.scanned).length+" / "+activeRegister.items.length+" Waren gescannt";};
+ let draggedIndex=null;
+ items.querySelectorAll("[data-register-item]").forEach(el=>{
+  el.addEventListener("pointerdown",e=>{if(!activeRegister)return;draggedIndex=Number(el.dataset.registerItem);el.setPointerCapture&&el.setPointerCapture(e.pointerId);});
+  el.addEventListener("pointerup",e=>{if(draggedIndex===null)return;const r=scanner.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){scanItem(draggedIndex);scanner.style.background="#394a35";}draggedIndex=null;});
+  el.addEventListener("click",()=>scanItem(Number(el.dataset.registerItem)));
+ });
  scanner.ondragover=e=>{e.preventDefault();scanner.style.background="#58794c";};
  scanner.ondragleave=()=>scanner.style.background="#394a35";
- scanner.ondrop=e=>{e.preventDefault();scanner.style.background="#394a35";const i=Number(e.dataTransfer.getData("text/plain"));const entry=activeRegister&&activeRegister.items[i];if(!entry||entry.scanned)return;const p=products.find(x=>x.id===entry.id);if(!p||s.stock[p.id]<=0)return;entry.scanned=true;activeRegister.total+=p.price;const card=items.querySelector('[data-register-item="'+i+'"]');if(card){card.style.opacity=".35";card.style.textDecoration="line-through";card.draggable=false;}document.getElementById("mv-register-total").textContent=euro(activeRegister.total);document.getElementById("mv-register-status").textContent=activeRegister.items.filter(x=>x.scanned).length+" / "+activeRegister.items.length+" Waren gescannt";};
+ scanner.ondrop=e=>{e.preventDefault();scanner.style.background="#394a35";scanItem(Number(e.dataTransfer.getData("text/plain")));};
+ scanner.onclick=()=>{if(!activeRegister)return;const i=activeRegister.items.findIndex(x=>!x.scanned);if(i>=0)scanItem(i);};
  document.getElementById("mv-register-total").textContent=euro(0);
  document.getElementById("mv-register-status").textContent="Noch nichts gescannt";
  panel.style.display="block";
