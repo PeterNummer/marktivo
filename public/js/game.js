@@ -19,6 +19,9 @@
       this.employeeSprites = [];
       this.nextCustomerAt = 0;
       this.nextStaffSyncAt = 0;
+      this.touchDirection = { up:false, down:false, left:false, right:false };
+      this.touchControls = null;
+      this.keyboardUsed = false;
     }
 
     createCharacterTextures() {
@@ -123,6 +126,7 @@
         up: "W", down: "S", left: "A", right: "D",
         upArrow: "UP", downArrow: "DOWN", leftArrow: "LEFT", rightArrow: "RIGHT"
       });
+      this.createTouchControls();
 
       this.cameras.main.setBounds(0, 0, 1792, 1280);
       this.cameras.main.roundPixels = true;
@@ -134,6 +138,46 @@
 
       window.marktivoGameScene = this;
       window.marktivoSetZoom = (value) => this.cameras.main.setZoom(Phaser.Math.Clamp(value, 0.7, 1.8));
+    }
+
+    createTouchControls() {
+      const shell = document.getElementById("game-shell");
+      if (!shell || this.touchControls) return;
+      const controls = document.createElement("div");
+      controls.id = "marktivo-touch-controls";
+      controls.setAttribute("aria-label", "Touch-Steuerung");
+      controls.innerHTML = '<button type="button" data-touch="up" aria-label="Nach oben">▲</button><button type="button" data-touch="left" aria-label="Nach links">◀</button><button type="button" data-touch="down" aria-label="Nach unten">▼</button><button type="button" data-touch="right" aria-label="Nach rechts">▶</button>';
+      shell.appendChild(controls);
+      this.touchControls = controls;
+      const touchCapable = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
+      controls.classList.toggle("visible", !!touchCapable);
+      const releaseAll = () => Object.keys(this.touchDirection).forEach(key => { this.touchDirection[key] = false; });
+      controls.querySelectorAll("[data-touch]").forEach(button => {
+        const direction = button.dataset.touch;
+        button.addEventListener("pointerdown", event => {
+          event.preventDefault();
+          if (!window.marktivoGameStarted || window.marktivoPaused) return;
+          button.setPointerCapture?.(event.pointerId);
+          this.touchDirection[direction] = true;
+          button.classList.add("pressed");
+        });
+        const release = event => {
+          if (event) event.preventDefault();
+          this.touchDirection[direction] = false;
+          button.classList.remove("pressed");
+        };
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      });
+      window.addEventListener("blur", releaseAll);
+      document.addEventListener("keydown", event => {
+        if (event.key && event.key.length === 1 || ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Escape"].includes(event.key)) {
+          this.keyboardUsed = true;
+          controls.classList.remove("visible");
+          releaseAll();
+        }
+      }, true);
     }
 
     createLightingOverlay() {
@@ -322,10 +366,10 @@
 
       var x = 0;
       var y = 0;
-      if (this.keys.left.isDown || this.keys.leftArrow.isDown) x -= 1;
-      if (this.keys.right.isDown || this.keys.rightArrow.isDown) x += 1;
-      if (this.keys.up.isDown || this.keys.upArrow.isDown) y -= 1;
-      if (this.keys.down.isDown || this.keys.downArrow.isDown) y += 1;
+      if (this.keys.left.isDown || this.keys.leftArrow.isDown || this.touchDirection.left) x -= 1;
+      if (this.keys.right.isDown || this.keys.rightArrow.isDown || this.touchDirection.right) x += 1;
+      if (this.keys.up.isDown || this.keys.upArrow.isDown || this.touchDirection.up) y -= 1;
+      if (this.keys.down.isDown || this.keys.downArrow.isDown || this.touchDirection.down) y += 1;
 
       var direction = new Phaser.Math.Vector2(x, y);
       if (direction.length() > 0) direction.normalize();
