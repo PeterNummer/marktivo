@@ -132,11 +132,12 @@
   }
 
   var config = {
-    type: Phaser.AUTO,
+    type: Phaser.CANVAS,
     parent: "game-canvas",
     width: 1280,
     height: 720,
     backgroundColor: "#47764a",
+    transparent: false,
     pixelArt: true,
     roundPixels: true,
     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
