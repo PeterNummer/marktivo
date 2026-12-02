@@ -47,11 +47,6 @@ Aktueller Stand: **früher spielbarer Prototyp**. Die grundlegende Spielschleife
 - Cloudflare Workers Static Assets
 - GitHub
 
-## Lokal testen
-Das Repository mit einem lokalen statischen Server starten oder über Cloudflare Workers bereitstellen. Für den Phaser-CDN-Aufruf ist eine Internetverbindung erforderlich.
-
 ## Veröffentlichung
 MARKTIVO ist zunächst kostenlos spielbar
 Konten benötigen nur einen Benutzernamen und ein Passwort; eine E-Mail-Adresse wird nicht abgefragt. Benutzernamen sind 3–20 Zeichen lang und dürfen Buchstaben, Zahlen und Unterstriche enthalten. Passwörter müssen mindestens 10 Zeichen lang sein. Jeder Spielstand ist dem angemeldeten Konto zugeordnet. Das Löschen des Spielstands löscht nicht das Konto.
-
-**Wichtig:** Ohne die D1-Datenbank und das `DB`-Binding antwortet die Kontoschnittstelle mit „Datenbank nicht eingerichtet“. Die bisherige lokale Speicherung bleibt davon unabhängig erhalten.
