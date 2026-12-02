@@ -160,6 +160,51 @@
       } catch (_) { return null; }
     }
 
+    findWalkPath(start, end, state) {
+      const size = 32, cols = 56, rows = 40;
+      const furniture = (state && state.placed || []).filter(o => !["lamp","plant"].includes(o.type)).map(o => {
+        const rotated = (o.rotation || 0) % 180 === 90;
+        const w = (rotated ? 1 : (["shelf","fridge","freezer","checkout"].includes(o.type) ? 2 : 1)) * size;
+        const h = (rotated ? (["shelf","fridge","freezer","checkout"].includes(o.type) ? 2 : 1) : 1) * size;
+        return {left:o.x-w/2-9,right:o.x+w/2+9,top:o.y-h/2-9,bottom:o.y+h/2+9};
+      });
+      const walkable = (x,y) => {
+        if (x<0 || y<0 || x>=cols || y>=rows) return false;
+        const wx=x*size+size/2, wy=y*size+size/2;
+        const tile=this.mapLayer && this.mapLayer.getTileAtWorldXY(wx,wy,true);
+        if (tile && tile.collides) return false;
+        return !furniture.some(r=>wx>r.left&&wx<r.right&&wy>r.top&&wy<r.bottom);
+      };
+      const cell=p=>({x:Phaser.Math.Clamp(Math.floor(p.x/size),0,cols-1),y:Phaser.Math.Clamp(Math.floor(p.y/size),0,rows-1)});
+      const nearest=(p)=>{
+        const origin=cell(p);
+        if(walkable(origin.x,origin.y)) return origin;
+        for(let radius=1;radius<6;radius++) for(let y=-radius;y<=radius;y++) for(let x=-radius;x<=radius;x++){
+          if(Math.abs(x)!==radius&&Math.abs(y)!==radius) continue;
+          const q={x:origin.x+x,y:origin.y+y}; if(walkable(q.x,q.y)) return q;
+        }
+        return origin;
+      };
+      const from=nearest(start), to=nearest(end), key=p=>p.x+","+p.y;
+      const queue=[from], previous=new Map([[key(from),null]]), dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+      let found=null;
+      for(let head=0;head<queue.length;head++){
+        const p=queue[head], k=key(p);
+        if(p.x===to.x&&p.y===to.y){found=p;break;}
+        for(const d of dirs){const n={x:p.x+d[0],y:p.y+d[1]},nk=key(n);if(walkable(n.x,n.y)&&!previous.has(nk)){previous.set(nk,k);queue.push(n);}}
+      }
+      if(!found) return [{x:end.x,y:end.y}];
+      const route=[]; let k=key(found);
+      while(k){const [x,y]=k.split(",").map(Number);route.push({x:x*size+size/2,y:y*size+size/2});k=previous.get(k);}
+      route.reverse(); route.shift(); route.push({x:end.x,y:end.y}); return route;
+    }
+
+    routeThrough(points,state) {
+      const route=[]; let current=points[0];
+      for(let i=1;i<points.length;i++){const part=this.findWalkPath(current,points[i],state);route.push(...part);current=points[i];}
+      return route;
+    }
+
     spawnCustomer() {
       const state = this.getManagementState();
       if (this.customers.length >= 6 || !state || !state.open) return;
@@ -171,7 +216,7 @@
       const sprite = this.add.sprite(900, 970, "marktivo-customer").setDepth(5).setScale(0.9);
       const bob = this.tweens.add({ targets: sprite, scaleY: { from: 0.9, to: 1.02 }, yoyo: true, repeat: -1, duration: 190, ease: "Sine.easeInOut" });
       this.customers.push({
-        sprite, bob, path: [{x:900,y:900},{x:900,y:830},{x:shelf.x,y:shelf.y+34},{x:checkout.x,y:checkout.y+38},{x:900,y:830},{x:900,y:900},{x:900,y:970}],
+        sprite, bob, path: this.routeThrough([{x:900,y:970},{x:900,y:830},{x:shelf.x,y:shelf.y+42},{x:checkout.x,y:checkout.y+42},{x:900,y:830},{x:900,y:970}],state),
         pathIndex: 0, waitUntil: 0, phase: "enter"
       });
     }
@@ -242,9 +287,18 @@
         } else if (role === "Lagerarbeiter") target = {x:900,y:900};
         if ((employee.worker.permanentStockRole || role === "Lager- & Regalmitarbeiter") && (!shelves.length || Math.floor(now / 5000) % 2 === 1)) target = {x:900,y:900};
         if (!target) return;
-        const c = employee.container, dx = target.x-c.x, dy = target.y-c.y, dist = Math.hypot(dx,dy);
-        if (dist > 5) { const step = Math.min(dist, 34 * this.game.loop.delta / 1000); c.x += dx/dist*step; c.y += dy/dist*step; employee.body.setFlipX(dx < 0); }
-        else employee.body.setFlipX(false);
+        const c = employee.container;
+        const goalKey = Math.round(target.x/16)+":"+Math.round(target.y/16);
+        if (employee.routeGoal !== goalKey || !employee.route || !employee.route.length) {
+          employee.routeGoal = goalKey;
+          employee.route = this.findWalkPath({x:c.x,y:c.y},target,state);
+        }
+        let waypoint = employee.route[0];
+        if (waypoint) {
+          const dx=waypoint.x-c.x, dy=waypoint.y-c.y, dist=Math.hypot(dx,dy);
+          if(dist<7) employee.route.shift();
+          else {const step=Math.min(dist,34*this.game.loop.delta/1000);c.x+=dx/dist*step;c.y+=dy/dist*step;employee.body.setFlipX(dx<0);}
+        } else employee.body.setFlipX(false);
       });
     }
 
