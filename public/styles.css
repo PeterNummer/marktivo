@@ -410,3 +410,15 @@ button, select, input {
   outline: 3px solid #f0c96b !important;
   outline-offset: 2px !important;
 }
+
+
+/* Extra kräftige Ziffern für das Mengenfeld */
+#mv-management-ui .mv-goods-row input.mv-order-quantity,
+#mv-management-ui .mv-goods-row input[type="number"].mv-order-quantity {
+  font-family: "Arial Black", "Trebuchet MS", Arial, sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0.8px #ffffff !important;
+  text-shadow: 0 0 1px #ffffff, 0 1px 0 #ffffff !important;
+  letter-spacing: 0.5px !important;
+}
