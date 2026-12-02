@@ -116,6 +116,7 @@
       this.player.setDepth(3);
       this.player.setCollideWorldBounds(true);
       this.player.body.setSize(16, 14).setOffset(8, 15);
+      this.playerWalkTween = this.tweens.add({ targets:this.player, scaleY:{from:1,to:0.91}, yoyo:true, repeat:-1, duration:150, paused:true, ease:"Sine.easeInOut" });
       this.physics.add.collider(this.player, this.mapLayer);
 
       this.keys = this.input.keyboard.addKeys({
@@ -258,6 +259,8 @@
 
       var direction = new Phaser.Math.Vector2(x, y);
       if (direction.length() > 0) direction.normalize();
+      if (direction.length() > 0) { this.playerWalkTween.resume(); this.player.setFlipX(direction.x < 0); }
+      else { this.playerWalkTween.pause(); this.player.setScale(1); }
       this.player.setVelocity(direction.x * 150, direction.y * 150);
     }
   }
