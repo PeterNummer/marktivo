@@ -73,13 +73,25 @@
     }
   }
   async function checkSession() {
+    let result;
     try {
-      const result = await api("/api/auth/me");
-      setSignedIn(result.user);
-      await syncAfterLogin();
+      result = await api("/api/auth/me");
     } catch (_) {
       setSignedIn(null);
       $("cloud-save-status").textContent = "Melde dich an, um online zu speichern";
+      return;
+    }
+    if (!result.user) {
+      setSignedIn(null);
+      $("cloud-save-status").textContent = "Melde dich an, um online zu speichern";
+      return;
+    }
+    setSignedIn(result.user);
+    try {
+      await syncAfterLogin();
+    } catch (error) {
+      $("cloud-save-status").textContent = "Angemeldet als " + result.user.username + " – Online-Spielstand konnte nicht geladen werden.";
+      console.error("MARKTIVO cloud save sync failed:", error);
     }
   }
 
