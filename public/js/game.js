@@ -183,6 +183,16 @@
     createLightingOverlay() {
       this.lightingOverlay = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x101a38, 0)
         .setOrigin(0, 0).setScrollFactor(0).setDepth(10000);
+      const glow = this.make.graphics({x:0,y:0,add:false});
+      for (let radius=94; radius>=8; radius-=6) {
+        const strength = 0.006 + (1 - radius / 100) * 0.018;
+        glow.fillStyle(0xffd98a, strength);
+        glow.fillCircle(100, 100, radius);
+      }
+      glow.generateTexture("marktivo-lamp-glow", 200, 200);
+      glow.destroy();
+      this.lampLights = [];
+      this.lampSignature = "";
       this.scale.on("resize", size => {
         if (this.lightingOverlay) this.lightingOverlay.setSize(size.width, size.height);
       });
@@ -196,6 +206,22 @@
       let darkness = 0;
       if (minute > 1020) darkness = Math.min(0.58, (minute - 1020) / 180 * 0.58);
       this.lightingOverlay.setFillStyle(0x101a38, darkness);
+
+      const lamps = (state && state.placed || []).filter(item => item.type === "lamp");
+      const signature = lamps.map(item => Math.round(item.x)+":"+Math.round(item.y)).join("|");
+      if (signature !== this.lampSignature) {
+        this.lampLights.forEach(light => light.destroy());
+        this.lampLights = lamps.map(item => this.add.image(item.x, item.y, "marktivo-lamp-glow")
+          .setDepth(10001).setBlendMode(Phaser.BlendModes.ADD).setVisible(false));
+        this.lampSignature = signature;
+      }
+      this.lampLights.forEach((light, index) => {
+        const lamp = lamps[index];
+        if (!lamp) return;
+        light.setPosition(lamp.x, lamp.y);
+        light.setVisible(darkness > 0);
+        light.setAlpha(Math.min(1, darkness / 0.58));
+      });
     }
 
     getManagementState() {
