@@ -54,7 +54,7 @@
     window.marktivoGameStarted = true;
     window.marktivoPaused = false;
     var managementBar = document.getElementById("mv-management-ui");
-    if (managementBar) managementBar.classList.add("playing");
+    if (managementBar) { managementBar.classList.add("playing"); managementBar.style.display = "block"; managementBar.style.visibility = "visible"; managementBar.style.opacity = "1"; var topBar = managementBar.querySelector(".mv-bar"); if (topBar) { topBar.style.display = "flex"; topBar.style.visibility = "visible"; } }
     panels.forEach(function (id) { $(id).classList.add("hidden"); });
     setGameVisible(true);
     toast(language === "de" ? "Willkommen bei MARKTIVO!" : "Welcome to MARKTIVO!");
@@ -91,6 +91,10 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && window.marktivoGameStarted) {
+      var target = event.target;
+      if (target && (/INPUT|TEXTAREA|SELECT/.test(target.tagName) || target.isContentEditable)) return;
+      event.preventDefault();
+      event.stopPropagation();
       var pauseOpen = !$("pause-panel").classList.contains("hidden");
       if (pauseOpen) {
         window.marktivoPaused = false;
@@ -100,7 +104,7 @@
         showPanel("pause-panel");
       }
     }
-  });
+  }, true);
 
   translate();
 }());
