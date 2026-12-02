@@ -201,15 +201,22 @@
       this.customers = this.customers.filter(customer => {
         const sprite = customer.sprite;
         if (!sprite.active) return false;
-        if (customer.waitUntil > now) return true;
+        if (customer.phase === "manualCheckout" || customer.waitUntil > now) return true;
         const target = customer.path[customer.pathIndex];
         if (!target) { if (customer.bob) customer.bob.remove(); sprite.destroy(); return false; }
         const dx = target.x - sprite.x, dy = target.y - sprite.y, distance = Math.hypot(dx, dy);
         if (distance < 7) {
           if (customer.phase === "shelf") { customer.phase = "checkout"; customer.pathIndex++; }
           else if (customer.phase === "checkout") {
-            if (window.marktivoManagement && window.marktivoManagement.completeSale) window.marktivoManagement.completeSale();
-            customer.phase = "exit"; customer.pathIndex++;
+            const hasCashier = state && Array.isArray(state.staff) && state.staff.some(x => x.role === "Kassierer");
+            if (hasCashier) {
+              if (window.marktivoManagement && window.marktivoManagement.completeSale) window.marktivoManagement.completeSale();
+              customer.phase = "exit"; customer.pathIndex++;
+            } else {
+              customer.phase = "manualCheckout";
+              if (window.marktivoManagement && window.marktivoManagement.openRegister) window.marktivoManagement.openRegister(customer);
+              customer.waitUntil = Number.MAX_SAFE_INTEGER;
+            }
           } else {
             customer.pathIndex++;
             if (customer.pathIndex === 2) customer.phase = "shelf";
@@ -238,6 +245,14 @@
         if (dist > 5) { const step = Math.min(dist, 34 * this.game.loop.delta / 1000); c.x += dx/dist*step; c.y += dy/dist*step; employee.body.setFlipX(dx < 0); }
         else employee.body.setFlipX(false);
       });
+    }
+
+    finishManualCheckout() {
+      const customer = this.customers.find(c => c.phase === "manualCheckout");
+      if (!customer) return;
+      customer.phase = "exit";
+      customer.pathIndex++;
+      customer.waitUntil = this.time.now + 100;
     }
 
     update() {
