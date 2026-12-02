@@ -171,3 +171,8 @@ h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); letter-spacing: 5px; color: #
 .mv-staff-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 6px;border-bottom:1px solid #536548}
 .mv-staff-row span{display:grid;gap:4px}.mv-staff-row small{color:#b9c9ad;font-size:9px}
 .mv-staff-row button{white-space:nowrap;background:#713e34!important}
+
+
+/* Reliable top navigation visibility and compact scrolling on narrow screens */
+#mv-management-ui.playing{display:block!important;visibility:visible!important;opacity:1!important}
+#mv-management-ui.playing .mv-bar{display:flex!important;visibility:visible!important;opacity:1!important;z-index:20;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
