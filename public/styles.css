@@ -217,3 +217,15 @@ h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); letter-spacing: 5px; color: #
 .mv-quantity-label{display:grid;gap:3px;color:#c8d0b6;font-size:9px}
 .mv-order-quantity{width:74px;min-height:32px;padding:4px 6px;background:#101b15;color:#fff4d2;border:2px solid #718b5e;border-radius:3px;font:11px "Courier New",monospace}
 .mv-order-quantity:focus-visible{outline:2px solid #f0c96b;outline-offset:2px}
+
+/* Touch movement controls */
+#marktivo-touch-controls{position:absolute;z-index:15;left:14px;bottom:calc(88px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px;pointer-events:none;touch-action:none}
+#marktivo-touch-controls.visible{display:grid;pointer-events:auto}
+#marktivo-touch-controls button{width:52px;height:52px;padding:0;border:3px solid #101a14;border-radius:7px;background:#17251de8;color:#f5d77f;font: bold 22px "Courier New",monospace;box-shadow:3px 3px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+#marktivo-touch-controls button[data-touch="up"]{grid-column:2;grid-row:1}
+#marktivo-touch-controls button[data-touch="left"]{grid-column:1;grid-row:2}
+#marktivo-touch-controls button[data-touch="down"]{grid-column:2;grid-row:2}
+#marktivo-touch-controls button[data-touch="right"]{grid-column:3;grid-row:2}
+#marktivo-touch-controls button.pressed{background:#a46b3c;transform:translate(2px,2px);box-shadow:1px 1px #0008}
+@media(min-width:901px){#marktivo-touch-controls{bottom:22px;left:22px}}
+@media(max-width:650px){#marktivo-touch-controls{left:10px;bottom:calc(82px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}#marktivo-touch-controls button{width:48px;height:48px}}
