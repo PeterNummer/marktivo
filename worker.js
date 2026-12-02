@@ -1,5 +1,5 @@
 const SESSION_DAYS = 30;
-const PASSWORD_ITERATIONS = 310000;
+const PASSWORD_ITERATIONS = 100000;
 const encoder = new TextEncoder();
 
 function json(data, status = 200, headers = {}) {
@@ -64,7 +64,7 @@ async function handleApi(request, env, url) {
       const result = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('users', 'sessions', 'saves')").all();
       const found = (result.results || []).map(row => row.name);
       const missingTables = ["users", "sessions", "saves"].filter(name => !found.includes(name));
-      return json({ ok: missingTables.length === 0, game: "MARKTIVO", version: "0.2.1", database: missingTables.length ? "tables-missing" : "ready", missingTables }, missingTables.length ? 503 : 200);
+      return json({ ok: missingTables.length === 0, game: "MARKTIVO", version: "0.2.2", database: missingTables.length ? "tables-missing" : "ready", missingTables }, missingTables.length ? 503 : 200);
     } catch (error) {
       console.error("MARKTIVO D1 health check failed:", error);
       return json({ ok: false, database: "query-failed", diagnostic: String(error && error.message || "unknown").slice(0, 180) }, 503);
