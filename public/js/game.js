@@ -331,7 +331,24 @@
       if (direction.length() > 0) direction.normalize();
       if (direction.length() > 0) { this.playerWalkTween.resume(); this.player.setFlipX(direction.x < 0); }
       else { this.playerWalkTween.pause(); this.player.setScale(1); }
-      this.player.setVelocity(direction.x * 150, direction.y * 150);
+      var vx=direction.x*150, vy=direction.y*150;
+      var management=window.marktivoManagement;
+      var state=management&&management.state?management.state():null;
+      var obstacles=(state&&state.placed||[]).filter(o=>!["lamp","plant"].includes(o.type)).map(o=>{
+        var long=["shelf","fridge","freezer","checkout"].includes(o.type);
+        var rotated=(o.rotation||0)%180===90;
+        var w=(rotated?1:(long?2:1))*32, h=(rotated?(long?2:1):1)*32;
+        return {left:o.x-w/2-2,right:o.x+w/2+2,top:o.y-h/2-2,bottom:o.y+h/2+2};
+      });
+      var body=this.player.body;
+      var blocked=(dx,dy)=>{
+        var left=body.x+dx, right=left+body.width, top=body.y+dy, bottom=top+body.height;
+        return obstacles.some(r=>right>r.left&&left<r.right&&bottom>r.top&&top<r.bottom);
+      };
+      var dt=this.game.loop.delta/1000;
+      if(vx&&blocked(vx*dt,0))vx=0;
+      if(vy&&blocked(0,vy*dt))vy=0;
+      this.player.setVelocity(vx,vy);
     }
   }
 
