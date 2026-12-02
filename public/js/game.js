@@ -259,8 +259,14 @@
       const checkout = Phaser.Utils.Array.GetRandom(checkouts);
       const sprite = this.add.sprite(900, 970, "marktivo-customer").setDepth(5).setScale(0.9);
       const bob = this.tweens.add({ targets: sprite, scaleY: { from: 0.9, to: 1.02 }, yoyo: true, repeat: -1, duration: 190, ease: "Sine.easeInOut" });
+      const goodsBadge = this.add.text(900, 0, "… SUCHT", {
+        fontFamily:"monospace",fontSize:"9px",fontStyle:"bold",color:"#fff4d2",
+        backgroundColor:"#344d38",padding:{x:4,y:3}
+      }).setOrigin(0.5).setDepth(8);
       this.customers.push({
-        sprite, bob, path: this.routeThrough([{x:900,y:970},{x:900,y:830},{x:shelf.x,y:shelf.y+42},{x:checkout.x,y:checkout.y+42},{x:900,y:830},{x:900,y:970}],state),
+        sprite, bob, goodsBadge, shelf,
+        hasGoods: null,
+        path: this.routeThrough([{x:900,y:970},{x:900,y:830},{x:shelf.x,y:shelf.y+42},{x:checkout.x,y:checkout.y+42},{x:900,y:830},{x:900,y:970}],state),
         pathIndex: 0, waitUntil: 0, phase: "enter"
       });
     }
@@ -289,13 +295,22 @@
       if (state && state.open && now >= this.nextCustomerAt) { this.spawnCustomer(); this.nextCustomerAt = now + Phaser.Math.Between(2500, 4200); }
       this.customers = this.customers.filter(customer => {
         const sprite = customer.sprite;
-        if (!sprite.active) return false;
+        if (!sprite.active) { if (customer.goodsBadge) customer.goodsBadge.destroy(); return false; }
+        if (customer.goodsBadge) customer.goodsBadge.setPosition(sprite.x, sprite.y - 27);
         if (customer.phase === "manualCheckout" || customer.waitUntil > now) return true;
         const target = customer.path[customer.pathIndex];
-        if (!target) { if (customer.bob) customer.bob.remove(); sprite.destroy(); return false; }
+        if (!target) { if (customer.bob) customer.bob.remove(); if (customer.goodsBadge) customer.goodsBadge.destroy(); sprite.destroy(); return false; }
         const dx = target.x - sprite.x, dy = target.y - sprite.y, distance = Math.hypot(dx, dy);
         if (distance < 7) {
-          if (customer.phase === "shelf") { customer.phase = "checkout"; customer.pathIndex++; }
+          if (customer.phase === "shelf") {
+            const productId = customer.shelf && customer.shelf.productId;
+            customer.hasGoods = !!(productId && state && Number(state.stock && state.stock[productId]) > 0);
+            if (customer.goodsBadge) {
+              customer.goodsBadge.setText(customer.hasGoods ? "✓ WARE" : "✕ LEER");
+              customer.goodsBadge.setStyle({color:customer.hasGoods?"#d9ffd0":"#ffd0c7",backgroundColor:customer.hasGoods?"#285b35":"#713e34"});
+            }
+            customer.phase = "checkout"; customer.pathIndex++;
+          }
           else if (customer.phase === "checkout") {
             const hasCashier = state && Array.isArray(state.staff) && state.staff.some(x => x.role === "Kassierer");
             if (hasCashier) {
