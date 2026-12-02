@@ -15,6 +15,26 @@
       this.player = null;
       this.keys = null;
       this.mapLayer = null;
+      this.customers = [];
+      this.employeeSprites = [];
+      this.nextCustomerAt = 0;
+      this.nextStaffSyncAt = 0;
+    }
+
+    createCharacterTextures() {
+      const makeCharacter = (key, shirt, hair) => {
+        const g = this.make.graphics({ x: 0, y: 0, add: false });
+        g.fillStyle(0x30251e).fillRect(8, 2, 16, 8);
+        g.fillStyle(hair).fillRect(9, 3, 14, 5);
+        g.fillStyle(0xe8b987).fillRect(9, 8, 14, 10);
+        g.fillStyle(0x25221f).fillRect(12, 12, 2, 2).fillRect(19, 12, 2, 2);
+        g.fillStyle(shirt).fillRect(6, 18, 20, 10);
+        g.fillStyle(0xead6b2).fillRect(7, 27, 7, 4).fillRect(18, 27, 7, 4);
+        g.generateTexture(key, 32, 32);
+        g.destroy();
+      };
+      makeCharacter("marktivo-customer", 0x426b9c, 0x493326);
+      makeCharacter("marktivo-employee", 0x3f8156, 0x302820);
     }
 
     createTileAtlas() {
@@ -87,6 +107,7 @@
     create() {
       this.createTileAtlas();
       this.createPlayerTexture();
+      this.createCharacterTextures();
       this.createWorldMap();
 
       this.physics.world.setBounds(0, 0, 1792, 1280);
@@ -111,6 +132,55 @@
 
       window.marktivoGameScene = this;
       window.marktivoSetZoom = (value) => this.cameras.main.setZoom(Phaser.Math.Clamp(value, 0.7, 1.8));
+    }
+
+    getManagementState() {
+      try {
+        return window.marktivoManagement && window.marktivoManagement.state ? window.marktivoManagement.state() : null;
+      } catch (_) { return null; }
+    }
+
+    spawnCustomer() {
+      if (this.customers.length >= 8) return;
+      const sprite = this.add.sprite(900, 1015, "marktivo-customer").setDepth(5).setScale(0.9);
+      this.customers.push({ sprite: sprite, targetX: Phaser.Math.Between(570, 1210), targetY: Phaser.Math.Between(430, 790), leaving: false, createdAt: this.time.now });
+    }
+
+    syncEmployees() {
+      const state = this.getManagementState();
+      const staff = state && Array.isArray(state.staff) ? state.staff : [];
+      if (staff.length === this.employeeSprites.length) return;
+      this.employeeSprites.forEach(employee => employee.destroy());
+      this.employeeSprites = [];
+      const positions = [{x:1120,y:770},{x:1160,y:770},{x:1060,y:690},{x:740,y:520},{x:900,y:520},{x:1050,y:520}];
+      staff.forEach((worker, index) => {
+        const pos = positions[index % positions.length];
+        const body = this.add.sprite(0, 0, "marktivo-employee").setScale(0.9);
+        const tag = this.add.text(0, 20, worker.role === "Kassierer" ? "Kasse" : worker.role === "Regalauffüller" ? "Regale" : "Lager", { fontFamily: "monospace", fontSize: "8px", color: "#ffffff", backgroundColor: "#28543a", padding: {x:3,y:2} }).setOrigin(0.5);
+        this.employeeSprites.push(this.add.container(pos.x, pos.y, [body, tag]).setDepth(5));
+      });
+    }
+
+    updateCharacters() {
+      const state = this.getManagementState();
+      const now = this.time.now;
+      if (now >= this.nextStaffSyncAt) { this.syncEmployees(); this.nextStaffSyncAt = now + 500; }
+      if (state && state.open && now >= this.nextCustomerAt) { this.spawnCustomer(); this.nextCustomerAt = now + Phaser.Math.Between(3500, 6500); }
+      this.customers = this.customers.filter(customer => {
+        const sprite = customer.sprite;
+        if (!sprite.active) return false;
+        if (!customer.leaving && now - customer.createdAt > 9000) { customer.leaving = true; customer.targetX = 900; customer.targetY = 1015; }
+        const dx = customer.targetX - sprite.x, dy = customer.targetY - sprite.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < 5) {
+          if (customer.leaving) { sprite.destroy(); return false; }
+          customer.targetX = Phaser.Math.Between(570, 1210); customer.targetY = Phaser.Math.Between(430, 790);
+        } else {
+          const step = Math.min(distance, 42 * this.game.loop.delta / 1000);
+          sprite.x += dx / distance * step; sprite.y += dy / distance * step;
+        }
+        return true;
+      });
     }
 
     update() {
