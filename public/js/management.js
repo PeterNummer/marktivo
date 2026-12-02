@@ -69,14 +69,14 @@ if(a==="finish-register"){finishRegister();return;}
 if(a==="toggle"){if(s.minute>=1200){endDay();return;}s.open=!s.open;say(s.open?"Der Laden ist geöffnet.":"Der Laden ist geschlossen.");render();return;}
 if(a==="speed"){s.speed=s.speed===1?2:s.speed===2?3:1;render();return;}
 if(a==="order"){const selected=[...document.querySelectorAll("#mv-goods-list input:checked")].map(i=>products.find(p=>p.id===i.value)).filter(Boolean);if(!selected.length)return say("Bitte wähle mindestens ein Produkt aus.");const total=selected.reduce((sum,p)=>sum+p.cost*24,0);if(total>s.cash)return say("Nicht genug Geld für diese Bestellung.");s.cash-=total;const warehouseWorkers=s.staff.filter(x=>x.permanentStockRole||x.role==="Lager- & Regalmitarbeiter").length;const deliveryMs=Math.max(3000,Math.round(10000/(1+warehouseWorkers*.5)));s.pendingOrders.push({deliveryAt:Date.now()+deliveryMs,items:selected.map(p=>({id:p.id,quantity:24}))});save(true);say("Bestellung über "+euro(total)+" aufgegeben. Lieferung in ca. "+Math.ceil(deliveryMs/1000)+" Sekunden.");return;}
-const hires={cashier:["Kassierer",95]};if(hires[a]){if(s.cash<250)return say("Nicht genug Geld.");s.cash-=250;s.staff.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),role:hires[a][0],wage:hires[a][1]});save(true);say(hires[a][0]+" eingestellt.");return;}
+const hires={cashier:["Kassierer",95]};if(hires[a]){if(s.cash<250)return say("Nicht genug Geld.");s.cash-=250;s.staff.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),role:hires[a][0],wage:hires[a][1]});if(a==="cashier"&&activeRegister){const scene=gameScene;if(scene&&window.marktivoManagement&&window.marktivoManagement.completeSale)window.marktivoManagement.completeSale();closeRegister();if(scene&&scene.finishManualCheckout)scene.finishManualCheckout();}save(true);say(hires[a][0]+" eingestellt.");return;}
 if(a.startsWith("fire:")){const index=Number(a.slice(5));if(!Number.isInteger(index)||!s.staff[index]||s.staff[index].permanentStockRole)return;say(s.staff[index].role+" entlassen.");s.staff.splice(index,1);save(true);return;}
 if(a==="loan"){s.cash+=2000;s.debt+=2200;say("Kredit aufgenommen: 2.200 € Rückzahlung.");render();return;}
 if(a==="dayend")endDay();
 }
 let activeRegister=null;
 function openRegister(order){
- if(!root||activeRegister)return;
+ if(!root||!root.classList.contains("playing")||s.staff.some(x=>x.role==="Kassierer")||activeRegister)return;
  activeRegister=order;
  const panel=document.getElementById("mv-register");
  const items=document.getElementById("mv-register-items");
