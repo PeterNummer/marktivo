@@ -25,7 +25,7 @@
       graphics.fillStyle(0x3e6943).fillRect(14, 9, 2, 4).fillRect(7, 25, 3, 2);
       // Tile 1: shop floor
       graphics.fillStyle(0xc3b88d).fillRect(32, 0, 32, 32);
-      graphics.lineStyle(1, 0xb0a57e, 0.7).strokeRect(32, 0, 32, 32);
+      graphics.fillStyle(0xb0a57e, 0.7).fillRect(32, 0, 32, 1).fillRect(32, 31, 32, 1).fillRect(32, 0, 1, 32).fillRect(63, 0, 1, 32);
       graphics.fillStyle(0xd0c49a).fillRect(35, 3, 2, 2);
       // Tile 2: wall
       graphics.fillStyle(0x77543b).fillRect(64, 0, 32, 32);
@@ -52,28 +52,28 @@
       var columns = 56;
       var rows = 40;
       var data = Array.from({ length: rows }, function () {
-        return Array(columns).fill(1);
+        return Array(columns).fill(0);
       });
 
       // Rasterbasierte Ladenfläche: 26 x 18 Felder, mit Eingang an der Südseite.
       var left = 15, right = 40, top = 10, bottom = 27;
       for (var y = top + 1; y < bottom; y++) {
-        for (var x = left + 1; x < right; x++) data[y][x] = 2;
+        for (var x = left + 1; x < right; x++) data[y][x] = 1;
       }
       for (var x = left; x <= right; x++) {
-        data[top][x] = 3;
-        if (x < 27 || x > 29) data[bottom][x] = 3;
+        data[top][x] = 2;
+        if (x < 27 || x > 29) data[bottom][x] = 2;
       }
       for (var y = top; y <= bottom; y++) {
-        data[y][left] = 3;
-        data[y][right] = 3;
+        data[y][left] = 2;
+        data[y][right] = 2;
       }
 
       var map = this.make.tilemap({ data: data, tileWidth: 32, tileHeight: 32 });
       var tileset = map.addTilesetImage("marktivo-tiles", "marktivo-tiles", 32, 32, 0, 0);
       this.mapLayer = map.createLayer(0, tileset, 0, 0);
       this.mapLayer.setDepth(1);
-      this.mapLayer.setCollision([3]);
+      this.mapLayer.setCollision([2]);
 
       // Einfahrt und Vorplatz außerhalb des Gebäudes.
       this.add.rectangle(900, 1080, 560, 150, 0x9a9a82).setStrokeStyle(4, 0x777765).setDepth(0);
