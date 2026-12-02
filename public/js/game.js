@@ -109,6 +109,7 @@
       this.createPlayerTexture();
       this.createCharacterTextures();
       this.createWorldMap();
+      this.createLightingOverlay();
 
       this.physics.world.setBounds(0, 0, 1792, 1280);
       this.player = this.physics.add.sprite(900, 810, "player-sprite");
@@ -132,6 +133,24 @@
 
       window.marktivoGameScene = this;
       window.marktivoSetZoom = (value) => this.cameras.main.setZoom(Phaser.Math.Clamp(value, 0.7, 1.8));
+    }
+
+    createLightingOverlay() {
+      this.lightingOverlay = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x101a38, 0)
+        .setOrigin(0, 0).setScrollFactor(0).setDepth(10000);
+      this.scale.on("resize", size => {
+        if (this.lightingOverlay) this.lightingOverlay.setSize(size.width, size.height);
+      });
+      this.updateLighting();
+    }
+
+    updateLighting() {
+      if (!this.lightingOverlay) return;
+      const state = this.getManagementState();
+      const minute = state && Number.isFinite(state.minute) ? state.minute : 480;
+      let darkness = 0;
+      if (minute > 1020) darkness = Math.min(0.58, (minute - 1020) / 180 * 0.58);
+      this.lightingOverlay.setFillStyle(0x101a38, darkness);
     }
 
     getManagementState() {
@@ -184,10 +203,14 @@
     }
 
     update() {
-      if (!this.player || !this.keys || !window.marktivoGameStarted || window.marktivoPaused) {
+      if (!window.marktivoGameStarted || window.marktivoPaused) {
         if (this.player) this.player.setVelocity(0, 0);
         return;
       }
+
+      this.updateLighting();
+      this.updateCharacters();
+      if (!this.player || !this.keys) return;
 
       var x = 0;
       var y = 0;
